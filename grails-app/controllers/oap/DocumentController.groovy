@@ -161,7 +161,8 @@ class DocumentController {
 //                        Document.deleteAll(prior)
 //                    }
 //                }
-                d = doc.save(flush: true, failOnError: true)
+                d = doc.save(failOnError: true)
+//                d = doc.save(flush: true, failOnError: true)
                 d.dbId = d.id
                 d.dbVersion = d.version
                 log.debug("Save: " + d)
@@ -291,7 +292,8 @@ class DocumentController {
         dul.documentId = savedDoc.datasetIdentifier ? savedDoc.datasetIdentifier : savedDoc.id
         dul.documentLocation = docLocation
         log.info("saving dul for docId " + dul.documentId + ", notify: " + notificationUrl);
-        dul.save(flush:true)
+//        dul.save(flush:true)
+        dul.save()
         render docLocation
     }
 

@@ -8,7 +8,7 @@ class DescribedValue {
         value (nullable: false)
         value maxSize: 1024
         description (nullable: true)
-        description maxSize: 1024
+        description maxSize: 2048
     }
 
     public DescribedValue() {

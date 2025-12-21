@@ -6,7 +6,9 @@ class DescribedValue {
 
     static constraints = {
         value (nullable: false)
+        value maxSize: 1024
         description (nullable: true)
+        description maxSize: 1024
     }
 
     public DescribedValue() {

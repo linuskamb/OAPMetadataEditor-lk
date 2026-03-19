@@ -25,6 +25,7 @@ public class Citation extends DbItem implements Stringy, HasContent {
     String scientificReferences;
     String supplementalInformation;
     String researchProjects;
+    String keywords;
 
     List<DescribedValue> relatedDatasets;
 
@@ -130,6 +131,9 @@ public class Citation extends DbItem implements Stringy, HasContent {
 
     public void setUseLimitation(String useLimitation) { this.useLimitation = useLimitation; }
 
+    public String getKeywords() { return keywords; }
+    public void setKeywords(String keywords) { this.keywords = keywords; }
+
     @Override
     public Citation sClone() {
         Citation newc = new Citation();
@@ -147,6 +151,7 @@ public class Citation extends DbItem implements Stringy, HasContent {
         newc.scientificReferences = this.scientificReferences;
         newc.supplementalInformation = this.supplementalInformation;
         newc.researchProjects = this.researchProjects;
+        newc.keywords = this.keywords;
         return newc;
     }
 
@@ -165,7 +170,8 @@ public class Citation extends DbItem implements Stringy, HasContent {
                     isEmpty(citationAuthorList) &&
                     isEmpty(scientificReferences) &&
                     isEmpty(supplementalInformation) &&
-                    isEmpty(researchProjects));
+                    isEmpty(researchProjects)) &&
+                    isEmpty(keywords);
         return hasContent;
     }
 }

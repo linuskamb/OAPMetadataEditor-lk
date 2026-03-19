@@ -183,6 +183,24 @@ public class Person extends Ordered implements Comparable<Person>, Stringy, HasC
 //        if ( z != 0 ) { return z; }
 //        return sCompare(idType, other.idType);
     }
+    public boolean isNominallyTheSameAs(Person other) {
+        if ( other == null ) { return false; }
+        if ( hasTheSameResearchIdAs(other)) { return true; }
+        if ( getLastName().equalsIgnoreCase(other.getLastName()) &&
+                getFirstName().equalsIgnoreCase(other.getFirstName())) {
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasTheSameResearchIdAs(Person other) {
+        if ( getResearcherIds().isEmpty() || other.getResearcherIds().isEmpty()) { return false; }
+        for ( TypedString rid : getResearcherIds() ) {
+            if (other.getResearcherIds().contains(rid)) { return true; }
+        }
+        return false;
+    }
+
     public boolean isTheSameAs(Person other) {
         if ( other == null ) { return false; }
         return
@@ -224,6 +242,61 @@ public class Person extends Ordered implements Comparable<Person>, Stringy, HasC
         newPerson.country = this.country;
         newPerson.setResearcherIds((List<TypedString>)Document.getArrayCopy(this.getResearcherIds()));
         return newPerson;
+    }
+
+    /** Merge the other person with this one.
+     * If preserve is true, existing content will not be overridden.
+     * At this point, existing content will not be cleared by empty fields in other.
+     *
+     * @param other
+     * @param preserve
+     */
+    public void mergeWith(Person other, boolean preserve) {
+
+        if (! preserve && other.getFirstName() != null && !other.getFirstName().isEmpty()) {
+            this.setFirstName(other.getFirstName());
+        }
+        if (! preserve && other.getLastName() != null && !other.getLastName().isEmpty()) {
+            this.setLastName(other.getLastName());
+        }
+        if (! preserve && other.getMi() != null && !other.getMi().isEmpty()) {
+            this.setMi(other.getMi());
+        }
+        if (! preserve && other.getAddress1() != null && !other.getAddress1().isEmpty()) {
+            this.setAddress1(other.getAddress1());
+        }
+        if (! preserve && other.getAddress2() != null && !other.getAddress2().isEmpty()) {
+            this.setAddress2(other.getAddress2());
+        }
+        if (! preserve && other.getEmail() != null && !other.getEmail().isEmpty()) {
+            this.setEmail(other.getEmail());
+        }
+        if (! preserve && other.getInstitution() != null && !other.getInstitution().isEmpty()) {
+            this.setInstitution(other.getInstitution());
+        }
+        for ( TypedString rid : other.getResearcherIds() ) {
+            if ( !this.getResearcherIds().contains(rid) ) {
+                this.addResearcherId(rid);
+            }
+        }
+        if (! preserve && other.getTelephone() != null && !other.getTelephone().isEmpty()) {
+            this.setTelephone(other.getTelephone());
+        }
+        if (! preserve && other.getExtension() != null && !other.getExtension().isEmpty()) {
+            this.setExtension(other.getExtension());
+        }
+        if (! preserve && other.getCity() != null && !other.getCity().isEmpty()) {
+            this.setCity(other.getCity());
+        }
+        if (! preserve && other.getState() != null && !other.getState().isEmpty()) {
+            this.setState(other.getState());
+        }
+        if (! preserve && other.getZip() != null && !other.getZip().isEmpty()) {
+            this.setZip(other.getZip());
+        }
+        if (! preserve && other.getCountry() != null && !other.getCountry().isEmpty()) {
+            this.setCountry(other.getCountry());
+        }
     }
 
     public boolean hasContent() {

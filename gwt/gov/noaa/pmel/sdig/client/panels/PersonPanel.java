@@ -542,11 +542,13 @@ public abstract class PersonPanel extends MultiPanel<Person>  {
         if (p == null) {
             return;
         }
-        int position = p.getPosition() >= 0 ? p.getPosition() : tableData.getList().size();
+//        int position = p.getPosition() >= 0 ? p.getPosition() : tableData.getList().size();
+        int position = tableData.getList().size();
         p.setPosition(position);
         tableData.getList().add(position, p);
         tableData.flush();
         tablePagination.rebuild(cellTablePager);
+        cellTablePager.setVisible(true);
     }
 
     @UiHandler("save")
@@ -625,22 +627,22 @@ public abstract class PersonPanel extends MultiPanel<Person>  {
         String ridVal = ridField.getText();
         GWT.log("ridValue:"+ridVal);
         String ridStr = ridVal.trim();
-        if ( ridStr.toLowerCase().startsWith("http")) {
-            if ( ridStr.endsWith("/")) {
-                ridStr = ridStr.substring(ridStr.length()-1);
-            }
-            ridStr = ridStr.substring(ridStr.lastIndexOf('/')+1);
-            int firstDot = ridVal.indexOf('.');
-            int lastDot = ridVal.lastIndexOf('.');
-            int colon = ridVal.indexOf(':');
-            int startIdx = firstDot < lastDot ? firstDot+1 : colon+3;
-            typeGuess = ridVal.substring(startIdx, lastDot).toUpperCase();
-            GWT.log("Guess : " + typeGuess);
-        }
+//        if ( ridStr.toLowerCase().startsWith("http://")) {
+//            if ( ridStr.endsWith("/")) {
+//                ridStr = ridStr.substring(0, ridStr.length()-1);
+//            }
+//            ridStr = ridStr.substring(ridStr.lastIndexOf('/')+1);
+//            int firstDot = ridVal.indexOf('.');
+//            int lastDot = ridVal.lastIndexOf('.');
+//            int colon = ridVal.indexOf(':');
+//            int startIdx = firstDot < lastDot ? firstDot+1 : colon+3;
+//            typeGuess = ridVal.substring(startIdx, lastDot).toUpperCase();
+//            GWT.log("Guess : " + typeGuess);
+//        }
         String ridTypeVal = typeBtn.getValue();
         String ridType = ridTypeVal != null ? ridTypeVal.trim() : "";
         if ( ridType.isEmpty() && ! typeGuess.isEmpty() && typeGuess.toUpperCase().equals("ORCID")) {
-            GWT.log("Guessing : " + typeGuess);
+            GWT.log("Guessing type : " + typeGuess);
             ridType = typeGuess;
         }
         TypedString rid = new TypedString(ridType, ridStr);
@@ -669,7 +671,7 @@ public abstract class PersonPanel extends MultiPanel<Person>  {
     public boolean isDirty(List<Person> originals) {
         OAPMetadataEditor.debugLog("Investigator.isDirty("+originals+")");
         if ( originals == null ) { originals = Collections.EMPTY_LIST; }
-        Set<Person> thisPeople = new TreeSet<>(getInvestigators());
+        Set<Person> thisPeople = new TreeSet<>(tableData.getList());
         if ( this.hasContent()) {
             thisPeople.add(getPerson());
         }
@@ -926,10 +928,6 @@ public abstract class PersonPanel extends MultiPanel<Person>  {
 
     public void setType(String type) {
         this.type = type;
-    }
-
-    public List<Person> getInvestigators() {
-        return tableData.getList();
     }
 
     public void clearPeople() {

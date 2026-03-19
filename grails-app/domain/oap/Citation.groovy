@@ -17,6 +17,7 @@ class Citation {
     String scientificReferences
     String supplementalInformation
     String researchProjects
+    String keywords
 
     List<DescribedValue> relatedDatasets
 
@@ -36,6 +37,7 @@ class Citation {
         scientificReferences (nullable: true, type: 'text')
         supplementalInformation (nullable: true, type: 'text')
         researchProjects(nullable: true, type: 'text')
+        keywords(nullable: true, type: 'text')
 
         relatedDatasets(nullable: true)
     }

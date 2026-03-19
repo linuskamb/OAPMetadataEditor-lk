@@ -36,7 +36,7 @@ import gov.noaa.ncei.oads.xml.v_a0_2_2.TypedStringType
 import gov.noaa.ncei.oads.xml.v_a0_2_2.OadsMetadataDocumentType
 import gov.noaa.ncei.oads.xml.v_a0_2_2.PersonType
 import gov.noaa.ncei.oads.xml.v_a0_2_2.PersonType.PersonTypeBuilder
-import gov.noaa.pmel.excel2oap.Excel2OAP
+//import gov.noaa.pmel.excel2oap.Excel2OAP
 import gov.noaa.pmel.oads.util.TimeUtils
 import gov.noaa.pmel.oads.xml.a0_2_2.OadsXmlReader
 import gov.noaa.pmel.oads.xml.a0_2_2.OadsXmlWriter
@@ -157,35 +157,44 @@ class OadsXmlService {
         citation.setUseLimitation(metadata.getUseLimitation())
 //        citation.setDataUse(metadata.getDataUse())
         citation.setPurpose(metadata.getPurpose())
-        if ( metadata.getResearchProjects() != null && metadata.getResearchProjects().size() > 0 ) {
-            String semi = ""
+
+        if ( metadata.getResearchProjects() != null && !metadata.getResearchProjects().isEmpty() ) {
+            String sep = ""
             String researchProjects = ""
             for (String project : metadata.getResearchProjects()) {
-                researchProjects = researchProjects + semi + project
-                semi = "; "
+                researchProjects += sep + project
+                sep = "\n"
             }
             citation.setResearchProjects(String.valueOf(researchProjects))
         }
         def expocode = ""
+        String sep = ""
         for (String code : metadata.getExpocodes()) {
-            expocode += code + " "
+            expocode += sep + code
+                    sep = ", "
         }
         citation.setExpocode(expocode.trim())
         def cruiseId = ""
+        sep = ""
         for (String code : metadata.getCruiseIds()) {
-            cruiseId += code + " "
+            cruiseId += sep + code
+            sep = ", "
         }
         citation.setCruiseId(cruiseId.trim())
 
         def section = ""
+        sep = ""
         for (String code : metadata.getSections()) {
-            section += code + " "
+            section += sep + code
+            sep = ", "
         }
         citation.setSection(section)
 
         def reference = ""
+        sep = ""
         for (String ref : metadata.getReferences()) {
-            reference += ref + "\n"
+            reference += sep + ref
+            sep = ";\n"
         }
         citation.setScientificReferences(reference.trim())
 
@@ -199,6 +208,19 @@ class OadsXmlService {
 
         citation.setRelatedDatasets(getRelatedDatasetsFrom(metadata))
         citation.setSupplementalInformation(metadata.getSupplementalInfo())
+
+        if ( metadata.getKeywords() && !metadata.getKeywords().isEmpty()) {
+            String keys = ""
+            sep = ""
+            for (String keyword : metadata.getKeywords()) {
+                String k = keyword.trim()
+                if ( ! k.isEmpty() ) {
+                    keys += sep + k
+                    sep = "; "
+                }
+            }
+            citation.setKeywords(keys)
+        }
         return citation
     }
 
@@ -1042,12 +1064,17 @@ class OadsXmlService {
             }
             // XXX TODO: use single string, multiple strings, or ResearchProjectType ???
             if ( citation.getResearchProjects() ) {
-                metadata.addResearchProject(citation.getResearchProjects())
+                String[] projects = citation.getResearchProjects().split("[;\\n\\r\\t]")
+                for (String project : projects) {
+                    if ( project ) {
+                        metadata.addResearchProject(project)
+                    }
+                }
             }
 
             String expocodeField = citation.getExpocode()
             if ( expocodeField ) {
-                String[] expocodes = expocodeField.split("[, ;]")
+                String[] expocodes = expocodeField.split("[, ;\\n\\r\\t]")
                 for (String expocode : expocodes) {
                     if ( ! expocode.trim().isEmpty()) {
                         metadata.addExpocode(expocode)
@@ -1056,7 +1083,7 @@ class OadsXmlService {
             }
             String cruiseIdField = citation.getCruiseId()
             if ( cruiseIdField ) {
-                String[] cruises = cruiseIdField.split("[, ;]")
+                String[] cruises = cruiseIdField.split("[, ;\\n\\r\\t]")
                 for (String cruiseId : cruises) {
                     if ( ! cruiseId.trim().isEmpty()) {
                         metadata.addCruiseId(cruiseId)
@@ -1066,7 +1093,7 @@ class OadsXmlService {
 
             String sectionField = citation.getSection()
             if ( sectionField ) {
-                String[] sections = sectionField.split("[, ;]")
+                String[] sections = sectionField.split("[, ;\\n\\r\\t]")
                 for (String section : sections) {
                     if ( ! section.trim().isEmpty()) {
                         metadata.addSection(section)
@@ -1076,7 +1103,12 @@ class OadsXmlService {
 
             // XXX TODO: use single string, multiple strings, or ScientificReferenceType ???
             if ( citation.getScientificReferences() ) {
-                metadata.addReference(citation.getScientificReferences())
+                String[] references = citation.getScientificReferences().split("[;\\n\\r\\t]")
+                for (String ref : references) {
+                    if ( ref ) {
+                        metadata.addReference(ref)
+                    }
+                }
             }
 
             // TODO the XML does not match the spreadsheet
@@ -1104,6 +1136,16 @@ class OadsXmlService {
                 }
             }
             metadata.supplementalInfo(citation.getSupplementalInformation())
+
+            String keywords = citation.getKeywords()
+            if ( keywords ) {
+                String[] terms = keywords.split("[,;#\\n\\r\\t]")
+                for (String term : terms) {
+                    if ( term ) {
+                        metadata.addKeyword(term.trim())
+                    }
+                }
+            }
         }
 
         TimeAndLocation timeAndLocation = doc.getTimeAndLocation()
@@ -1124,13 +1166,13 @@ class OadsXmlService {
 
             String regions = timeAndLocation.getGeoNames()
             if ( regions ) {
-                for (String region : regions.split("[,;]") ) {
+                for (String region : regions.split("[,;\\n\\r\\t]") ) {
                     metadata.addSampleCollectionRegion(region)
                 }
             }
             regions = timeAndLocation.getOrganismLoc()
             if ( regions ) {
-                for (String region : regions.split("[,;]") ) {
+                for (String region : regions.split("[,;\\n\\r\\t]") ) {
                     metadata.addOrganismCollectionRegion(region)
                 }
             }

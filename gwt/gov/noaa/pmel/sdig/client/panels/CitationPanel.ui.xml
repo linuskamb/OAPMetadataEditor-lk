@@ -12,7 +12,7 @@
                     <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup > <!--addStyleNames="has-error" validationState="ERROR" -->
-                                <b:FormLabel for="title" text="Title *"></b:FormLabel>
+                                <b:FormLabel color="#B22222" for="title" text="Title *"></b:FormLabel>
                                 <b:Modal title="5 Provide a descriptive title for the data set." closable="true" b:id="modalTitle">
                                     <b:ModalBody>
                                         <g:HTML>
@@ -35,7 +35,7 @@
                     <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup > <!-- addStyleNames="has-error" -->
-                                <b:FormLabel for="datasetAbstract" text="Abstract *"></b:FormLabel>
+                                <b:FormLabel color="#B22222" for="datasetAbstract" text="Abstract *"></b:FormLabel>
                                 <b:Modal title="6 A narrative summary of the data set." closable="true" b:id="modalAbstract">
                                     <b:ModalBody>
                                         <g:HTML>
@@ -64,7 +64,7 @@
                     <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup >
-                                <b:FormLabel for="citationAuthorList" text="List of Authors for Citation *"></b:FormLabel>
+                                <b:FormLabel color="#B22222" for="citationAuthorList" text="List of Authors for Citation *"></b:FormLabel>
                                 <!--    <b:FormLabel color="#B22222" for="citationAuthorList" text="List of Authors for Citation"></b:FormLabel> -->
                                 <b:Modal title="19 Please provide the list of authors in their correct order for the creation of data citation for this data set. We recommend the format of LastName1, FirstName1, Middle1; LastName2, FirstName2, Middle2; … for this field." b:id="modalCitationAuthorList"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalCitationAuthorList" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
@@ -75,7 +75,7 @@
                     <b:Row>
                         <b:Column size="SM_4">
                             <b:FormGroup ui:field="licenseFormGroup" >
-                                <b:FormLabel text="Data License *"></b:FormLabel>
+                                <b:FormLabel color="#B22222" text="Data License *"></b:FormLabel>
                                 <b:Modal title="* Data Licensing" closable="true" b:id="modalLicensing" >
                                     <b:ModalBody>
                                         <g:HTML>
@@ -177,7 +177,7 @@
                                 <b:FormLabel for="useLimitation" text="Fair Data Use Request"></b:FormLabel>
                                 <b:Modal title="* Request for fair and proper data attribution." closable="true" b:id="modalLimitation"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalLimitation" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea ui:field="useLimitation" visibleLines="6" allowBlank="true" placeholder="Fair Data Use" b:id="useLimitation"></b:TextArea>
+                                <b:TextArea ui:field="useLimitation" visibleLines="3" allowBlank="true" placeholder="Fair Data Use" b:id="useLimitation"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -187,7 +187,7 @@
                                 <b:FormLabel for="purpose" text="Purpose"></b:FormLabel>
                                 <b:Modal title="7 A summary of the intentions with which the data set was developed." closable="true" b:id="modalPurpose"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalPurpose" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea ui:field="purpose" visibleLines="6" allowBlank="true" placeholder="Purpose" b:id="purpose"></b:TextArea>
+                                <b:TextArea ui:field="purpose" visibleLines="3" allowBlank="true" placeholder="Purpose" b:id="purpose"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -195,9 +195,9 @@
                         <b:Column size="SM_12">
                             <b:FormGroup>
                                 <b:FormLabel for="researchProjects" text="Research Projects"></b:FormLabel>
-                                <b:Modal title="14 Project refers to the collaborative research effort, which the data collection is part of . For example, U.S. Joint Global Ocean Flux Study (U.S. JGOFS) is a project." closable="true" b:id="modalResearchProjects"/>
+                                <b:Modal addStyleNames="preline" title="14 Project refers to the collaborative research effort, which the data collection is part of . For example, U.S. Joint Global Ocean Flux Study (U.S. JGOFS) is a project. Please list projects on separate lines." closable="true" b:id="modalResearchProjects"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalResearchProjects" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="researchProjects" allowBlank="true" placeholder="Research Projects" b:id="researchProjects"></b:TextBox>
+                                <b:TextArea ui:field="researchProjects" visibleLines="2" allowBlank="true" placeholder="Research Projects - List one project per line" b:id="researchProjects"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -231,9 +231,9 @@
                         <b:Column size="SM_12">
                             <b:FormGroup>
                                 <b:FormLabel for="references" text="References"></b:FormLabel>
-                                <b:Modal title="20 References are bibliographic citations of publications or cruise reports, etc, describing the data set." b:id="modalReferences"/>
+                                <b:Modal title="20 References are bibliographic citations of publications or cruise reports, etc, describing the data set. Put each reference on a new line." b:id="modalReferences"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalReferences" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="references" allowBlank="true" placeholder="References" b:id="references"></b:TextBox>
+                                <b:TextArea ui:field="references" visibleLines="2" allowBlank="true" placeholder="References - Put each reference on a new line." b:id="references"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -270,6 +270,16 @@
                                 <b:Modal title="21 Any additional information that is critical to the understanding of the data set, but does not fit into other existing fields." b:id="modalSupplementalInformation"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSupplementalInformation" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:TextArea visibleLines="6" ui:field="supplementalInformation" allowBlank="true" placeholder="Supplemental Information" b:id="supplementalInformation"></b:TextArea>
+                            </b:FormGroup>
+                        </b:Column>
+                    </b:Row>
+                    <b:Row>
+                        <b:Column size="SM_12">
+                            <b:FormGroup>
+                                <b:FormLabel for="keywords" text="Additional Terms / Keywords"></b:FormLabel>
+                                <b:Modal title="21 Any additional terminology or keywords that might be useful for data discovery. Separate terms with comma, semicolon, or '#' character." b:id="modalKeywords"/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalKeywords" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextBox ui:field="keywords" allowBlank="true" placeholder="Additional Terms. Separate terms with comma, semicolon, or '#' character." b:id="keywords"></b:TextBox>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>

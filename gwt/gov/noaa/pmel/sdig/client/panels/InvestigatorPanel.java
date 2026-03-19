@@ -29,4 +29,25 @@ public class InvestigatorPanel extends PersonPanel {
     public boolean isDirty() {
         return isDirty(originalList);
     }
+
+    public List<Person> getInvestigators() {
+        return tableData.getList();
+    }
+
+    public boolean contains(Person other) {
+        for (Person existing : getInvestigators()) {
+            if ( existing.isNominallyTheSameAs(other)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    public Person getExisting(Person other) {
+        for (Person existing : getInvestigators()) {
+            if ( existing.isNominallyTheSameAs(other)) {
+                return existing;
+            }
+        }
+        return null;
+    }
 }

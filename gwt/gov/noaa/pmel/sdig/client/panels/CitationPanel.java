@@ -63,7 +63,7 @@ public class CitationPanel extends BasicPanel<Citation>  {
     @UiField
     TextArea purpose;
     @UiField
-    TextBox researchProjects;
+    TextArea researchProjects;
     @UiField
     TextBox expocode;
     @UiField
@@ -73,7 +73,7 @@ public class CitationPanel extends BasicPanel<Citation>  {
     @UiField
     TextBox citationAuthorList;
     @UiField
-    TextBox references;
+    TextArea references;
 
     @UiField
     Container formContainer;
@@ -87,6 +87,8 @@ public class CitationPanel extends BasicPanel<Citation>  {
     Button addRelatedButton;
     @UiField
     TextArea supplementalInformation;
+    @UiField
+    TextBox keywords;
 
     @UiField
     Button save;
@@ -313,6 +315,7 @@ public class CitationPanel extends BasicPanel<Citation>  {
         citation.setScientificReferences(references.getText().trim());
         citation.setSupplementalInformation(supplementalInformation.getText().trim());
         citation.setRelatedDatasets(getRelatedDatasets());
+        citation.setKeywords(keywords.getText().trim());
         return citation;
     }
     public boolean isDirty(Citation original) {
@@ -333,7 +336,8 @@ public class CitationPanel extends BasicPanel<Citation>  {
             isDirty(citationAuthorList, original.getCitationAuthorList() ) ||
             isDirty(references, original.getScientificReferences() ) ||
             relatedDatasetsChanged(original.getRelatedDatasets()) ||
-            isDirty(supplementalInformation, original.getSupplementalInformation() );
+            isDirty(supplementalInformation, original.getSupplementalInformation()) ||
+            isDirty(keywords, original.getKeywords());
         OAPMetadataEditor.debugLog("CitationPanel.isDirty:"+isDirty);
         return isDirty;
     }
@@ -388,6 +392,9 @@ public class CitationPanel extends BasicPanel<Citation>  {
         if (supplementalInformation.getText() != null && !supplementalInformation.getText().trim().isEmpty() ) {
             return true;
         }
+        if (keywords.getText() != null && !keywords.getText().trim().isEmpty() ) {
+            return true;
+        }
         if ( ! getRelatedDatasets().isEmpty()) {
             return true;
         }
@@ -435,6 +442,9 @@ public class CitationPanel extends BasicPanel<Citation>  {
         }
         if ( citation.getSupplementalInformation() != null ) {
             supplementalInformation.setText(citation.getSupplementalInformation());
+        }
+        if ( citation.getKeywords() != null ) {
+            keywords.setText(citation.getKeywords());
         }
         showRelatedDatasets(citation);
     }

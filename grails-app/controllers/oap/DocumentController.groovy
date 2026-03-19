@@ -30,11 +30,13 @@ class DocumentController {
 
     def error() {
         log.warn("error:" + request.requestURI)
+//        log.debug("error params:" + params)
         response.sendError(500, "")
     }
 
     def missing() {
-        log.info("not found:" + request.requestURI)
+        log.info("missing:" + request.requestURI)
+//        log.debug("missing params:" + params)
         response.sendError(HttpServletResponse.SC_NOT_FOUND, "")
     }
 
@@ -73,9 +75,11 @@ class DocumentController {
         return doc
     }
     def saveDoc() {
+//        log.debug("saveDoc params:" + params)
 //        def sessionFactory
 //        def session = sessionFactory.currentSession
         String id = params.id
+        log.info("saveDoc id:" + id)
         if ( id != null && "null".equals(id)) {
             id = null
         }
@@ -117,8 +121,9 @@ class DocumentController {
         if ( dul != null ) {
             dul.documentId = newId
             dul.documentLocation = documentLocation
-            log.info("doc location:"+dul.documentLocation)
-            dul.save(flush:true)
+            log.info("notifiying on save for doc location:"+dul.documentLocation)
+            dul.save()
+//            dul.save(flush:true)
             TimerTask tt = new TimerTask() {
                 @Override
                 public void run() {
@@ -167,7 +172,7 @@ class DocumentController {
                 d.dbVersion = d.version
                 log.debug("Save: " + d)
             } catch (Throwable t) {
-                log.warn("Error saving document " + doc)
+                log.warn("Error saving document " + doc, t)
                 t.printStackTrace()
                 throw t;
             }
@@ -210,6 +215,8 @@ class DocumentController {
     }
 
     def getDoc() {
+//        log.debug("getDoc params:" + params)
+        log.debug("getDoc request:" + request)
         String id = params.id
         log.info("getDoc " + id + " at " + System.currentTimeMillis())
         Document d = findDocById(id)
@@ -257,6 +264,7 @@ class DocumentController {
 
 // multipart/form-data; boundary=gwuu1ZDGWlhZ6XiMBo3Zx2RU-xMu1LR
     def postit() {
+        log.debug("postit request:" + request)
         String ctype = request.getContentType()
         String postedDocId = params.id
         log.info("posting: " + request.getRequestURL().toString() + " from " + request.getRemoteHost() + " as " + postedDocId)
@@ -283,7 +291,16 @@ class DocumentController {
         def notificationUrlPart = request.getPart("notificationUrl")
         ins = notificationUrlPart.getInputStream()
         String notificationUrl = readStream(ins)
-        String docLocation = _getDocumentLocation(savedDoc, "postit", "getXml");
+        def locationPart = request.getPart("locationUrl")
+        String docLocation = null
+        if ( locationPart ) {
+            log.debug("locationPart found:"+locationPart)
+            ins = locationPart.getInputStream()
+            docLocation = readStream(ins) + "/" + request.getContextPath() + "/document/getXml/" + postedDocId
+        } else {
+            docLocation = _getDocumentLocation(savedDoc, "postit", "getXml");
+        }
+        log.debug("docLocation:" + docLocation)
         DocumentUpdateListener dul = DocumentUpdateListener.findByDocumentId(postedDocId)
         if ( dul == null ) {
             dul = new DocumentUpdateListener()
@@ -308,7 +325,7 @@ class DocumentController {
 
         String docId = doc.datasetIdentifier ? doc.datasetIdentifier : doc.id
         String docLocation = url.substring(0, url.indexOf(requestMethod))+accessMethod+"/"+docId
-        log.info("doc location:"+docLocation)
+        log.info("_get doc location:"+docLocation)
         return docLocation
     }
 

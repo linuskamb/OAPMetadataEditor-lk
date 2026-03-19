@@ -739,8 +739,6 @@ public class OAPMetadataEditor implements EntryPoint {
         public void onSuccess(Method method, String response) {
             documentLocation = response;
             _datasetId = documentLocation.substring(documentLocation.lastIndexOf('/') + 1);
-//            _loadedDocument = Document.copy(_savedDoc);
-//            loadJsonDocument(response, true, true);
             loadDocumentId(_datasetId);
             info("Your document has been saved and is available.");
             saved = true;
@@ -1157,6 +1155,19 @@ public class OAPMetadataEditor implements EntryPoint {
 //            investigatorPanel.clearPeople();
             boolean hasInvestigators = false;
             if (document.getInvestigators() != null) {
+                for (Person newGuy : document.getInvestigators()) {
+                    if ( ! investigatorPanel.contains(newGuy)) {
+                        investigatorPanel.addPerson(newGuy);
+                    } else {
+                        Person existg = investigatorPanel.getExisting(newGuy);
+                        if ( existg == null ) {
+                            logToConsole("WARNING: Investigator not found for " + newGuy);
+                            investigatorPanel.addPerson(newGuy);
+                        } else {
+                            existg.mergeWith(newGuy, false);
+                        }
+                    }
+                }
                 List<Person> personList = document.getInvestigators();
                 if ( personList.size() > 0) {
                     hasInvestigators = true;
@@ -1164,7 +1175,8 @@ public class OAPMetadataEditor implements EntryPoint {
 //              investigatorPanel.reset(); // XXX Should this also be commented out.  What about merge?
 
                 // Load
-                investigatorPanel.addPeople(personList);
+                // adding them above.
+//                investigatorPanel.addPeople(personList);
 
                 // verify
                 boolean hasValidData = false;
@@ -1570,6 +1582,9 @@ public class OAPMetadataEditor implements EntryPoint {
         debugLog("end of loadJsonDocument()");
     }
 
+    private void mergePerson(Person original, Person merger, boolean preserve) {
+
+    }
     // preserve data merge
     private void preserveLoadJsonDocument(String jsonString, boolean clearFirst, boolean updateIds) {
         try {
@@ -1653,12 +1668,22 @@ public class OAPMetadataEditor implements EntryPoint {
                 topLayout.setHighlight(Constants.SECTION_SUBMITTER, "pill-danger");
             }
 
-//            investigatorPanel.clearPeople();
             if (document.getInvestigators() != null) {
                 List<Person> personList = document.getInvestigators();
-//              investigatorPanel.reset(); // XXX Should this also be commented out.  What about merge?
-                // Load
-                investigatorPanel.addPeople(personList);
+                for (Person person : personList) {
+                    if ( !investigatorPanel.contains(person)) {
+                        investigatorPanel.addPerson(person);
+                    } else {
+                        Person investigator = investigatorPanel.getExisting(person);
+                        if ( investigator != null ) {
+                            logToConsole("Warning: failed to get existing person for " + person);
+                            logToConsole("-- Adding person.");
+                            investigatorPanel.addPerson(person);
+                        } else {
+                            investigator.mergeWith(person, true);
+                        }
+                    }
+                }
 
                 // verify
                 boolean hasValidData = false;
@@ -1759,7 +1784,7 @@ public class OAPMetadataEditor implements EntryPoint {
             if (document.getTimeAndLocation() != null) {
                 TimeAndLocation timeAndLocation = document.getTimeAndLocation();
 
-                if (originalDocument.getCitation() != null) {
+                if (originalDocument.getTimeAndLocation() != null) {
                     TimeAndLocation initalTimeAndLocation = originalDocument.getTimeAndLocation();
 
                     if (initalTimeAndLocation.getStartDate() != null && !initalTimeAndLocation.getStartDate().isEmpty()) {

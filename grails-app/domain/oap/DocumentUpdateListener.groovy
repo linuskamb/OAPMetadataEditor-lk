@@ -20,6 +20,9 @@ class DocumentUpdateListener {
         documentId ( nullable: false )
     }
 
+    /*
+    Pushes XML to server
+     */
     def notifyListener(String documentXML) {
         try {
             HttpClient client = HttpClients.createDefault()
@@ -38,6 +41,9 @@ class DocumentUpdateListener {
             iex.printStackTrace()
         }
     }
+    /*
+    sends doc location for server to pull XML file.
+     */
     def notifyListener() {
         try {
             HttpClient client = HttpClients.createDefault()
